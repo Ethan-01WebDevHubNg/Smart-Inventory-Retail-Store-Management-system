@@ -1,0 +1,6 @@
+{
+  "name": "SmartInv Enterprise Retail",
+  "description": "SmartInv Enterprise Retail - Inventory Management & POS System with offline-first tracking and predictive demand forecasting in Nigerian Naira (₦).",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Inventory Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Main Navigation Bar -->
+  <header class="top-header">
+    <div class="header-brand">
+      <div class="brand-badge">📦</div>
+      <div>
+        <h1>Smart Inventory Management</h1>
+        <p class="brand-subtitle">Shop Stock Tracker & Quick Sale Counter</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="live-clock" id="liveClock">Loading time...</span>
+    </div>
+  </header>
+
+  <main class="page-container">
+
+    <!-- 1. TOP URGENT WARNINGS SECTION (First thing the eye lands on) -->
+    <section id="urgentWarningsSection" class="urgent-alert-box">
+      <div class="alert-header">
+        <span class="alert-icon">⚠️</span>
+        <div>
+          <h2>ACTION NEEDED: Items About to Run Out!</h2>
+          <p>These items will finish before your supplier can deliver a new batch. Order them now to avoid losing customers.</p>
+        </div>
+      </div>
+      <div id="urgentAlertCards" class="alert-cards-grid">
+        <!-- Filled by JavaScript -->
+      </div>
+    </section>
+
+    <!-- 2. QUICK SALE COUNTER (Ring up a sale easily) -->
+    <section class="section-card sale-card">
+      <div class="section-title-row">
+        <div class="title-with-icon">
+          <span class="section-icon">🛒</span>
+          <div>
+            <h2>Ring Up a Sale</h2>
+            <p class="section-desc">Select an item, choose the quantity, and tap Sell Item.</p>
+          </div>
+        </div>
+        <div id="saleStatusMessage" class="status-msg hidden"></div>
+      </div>
+
+      <div class="sale-grid">
+        <div class="form-group">
+          <label for="saleItemSelect">Choose Item to Sell</label>
+          <select id="saleItemSelect" class="big-input">
+            <option value="">-- Tap to select an item --</option>
+          </select>
+          <div id="selectedItemStockNote" class="helper-text"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="saleQtyInput">Quantity to Sell</label>
+          <div class="qty-control-row">
+            <button type="button" id="btnQtyMinus" class="qty-btn" title="Decrease quantity">-</button>
+            <input type="number" id="saleQtyInput" class="big-input qty-input" value="1" min="1" step="1">
+            <button type="button" id="btnQtyPlus" class="qty-btn" title="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <div class="sale-total-box">
+          <span class="total-label">Total Sale Price</span>
+          <span id="saleTotalAmount" class="total-price">₦0.00</span>
+        </div>
+
+        <div class="sale-action-box">
+          <button type="button" id="btnSellItem" class="btn btn-primary btn-huge" disabled>
+            ✓ Sell Item
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CURRENT STOCK LIST (Simple view of everything in the shop) -->
+    <section class="section-card">
+      <div class="section-title-row">
+        <div class="title-with-icon">
+          <span class="section-icon">📋</span>
+          <div>
+            <h2>Current Stock in Shop</h2>
+            <p class="section-desc">See what you have, how fast it is selling, and how many days are left.</p>
+          </div>
+        </div>
+        <div class="table-actions">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search item name...">
+          <button type="button" id="btnOpenAddStockModal" class="btn btn-secondary">
+            + Add New Stock Delivery
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>Item Code</th>
+              <th>Price</th>
+              <th>Units in Shop</th>
+              <th>Days Left Before Empty</th>
+              <th>Stock Status</th>
+              <th>Quick Action</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryTableBody">
+            <!-- Filled by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. SUPPLIER DELIVERIES & ORDERS TRACKER -->
+    <section class="section-card">
+      <div class="section-title-row">
+        <div class="title-with-icon">
+          <span class="section-icon">🚚</span>
+          <div>
+            <h2>Supplier Deliveries & Incoming Orders</h2>
+            <p class="section-desc">Keep track of orders placed with suppliers so you know when they arrive.</p>
+          </div>
+        </div>
+        <button type="button" id="btnOpenPlaceOrderModal" class="btn btn-secondary">
+          + Record New Supplier Order
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Item Name</th>
+              <th>Units Ordered</th>
+              <th>Expected Arrival</th>
+              <th>Delivery Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <!-- Filled by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONFIRMATION MODAL (To prevent accidental sales) -->
+  <div id="confirmSaleModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header modal-confirm-header">
+        <h3>Confirm This Sale</h3>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">Are you sure you want to ring up this sale?</p>
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Item:</span>
+            <strong id="confirmItemName">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Quantity:</span>
+            <strong id="confirmItemQty">-</strong>
+          </div>
+          <div class="summary-row total-highlight">
+            <span>Total Price:</span>
+            <strong id="confirmItemTotal">₦0.00</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelSale" class="btn btn-light">Go Back</button>
+        <button type="button" id="btnConfirmSaleFinal" class="btn btn-primary">Yes, Complete Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD STOCK MODAL (To add stock when delivery arrives) -->
+  <div id="addStockModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add Delivered Stock into Shop</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="restockItemSelect">Select Item</label>
+          <select id="restockItemSelect" class="big-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="restockQtyInput">Number of Units Added</label>
+          <input type="number" id="restockQtyInput" class="big-input" value="10" min="1">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelAddStock" class="btn btn-light">Cancel</button>
+        <button type="button" id="btnSaveAddStock" class="btn btn-primary">Add to Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLACE NEW ORDER MODAL -->
+  <div id="placeOrderModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Record New Supplier Order</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="orderItemSelect">Select Item to Order</label>
+          <select id="orderItemSelect" class="big-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="orderQtyInput">Quantity to Order from Supplier</label>
+          <input type="number" id="orderQtyInput" class="big-input" value="50" min="1">
+        </div>
+        <div class="form-group">
+          <label for="orderDaysInput">Days Supplier Takes to Deliver (Lead Time)</label>
+          <input type="number" id="orderDaysInput" class="big-input" value="3" min="1">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCancelPlaceOrder" class="btn btn-light">Cancel</button>
+        <button type="button" id="btnSavePlaceOrder" class="btn btn-primary">Save Supplier Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="toast-box hidden">
+    <span id="toastIcon" class="toast-icon">✓</span>
+    <span id="toastText">Action completed successfully.</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
